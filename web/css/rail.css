@@ -1,0 +1,104 @@
+/* ── COSINE · rail ───────────────────────────────────────────────────────
+   Only the rail's own internals live here. The card chrome, the grid slot
+   and the page frame belong to shell.css.
+
+   The canvas gets its size from this file: full width of the card, and one
+   of three explicit heights depending on how many rows are showing. It never
+   goes under 384px wide — one pixel per dimension is the floor, and below
+   that the strip scrolls instead of lying about the resolution.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* the strip and the readout are swapped for the empty state, and both carry a
+   display rule of their own — so the hidden attribute has to shout */
+#rail [hidden] { display: none !important; }
+
+#rail .rail__next {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 0 var(--sp-3);
+  white-space: nowrap;
+}
+
+#rail .rail__slot {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+#rail .rail__body {
+  gap: var(--sp-2);
+  justify-content: center;
+}
+
+/* ── the strip ────────────────────────────────────────────────────────── */
+
+#rail .rail__scroll {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  border-radius: var(--r-sm);
+}
+
+#rail .rail__canvas {
+  width: 100%;
+  min-width: 384px;          /* 1px per dimension — the hard floor */
+  height: 108px;             /* one row: A */
+  cursor: crosshair;
+  border-radius: var(--r-sm);
+}
+
+#rail .rail__canvas[data-rows="2"] { height: 176px; }   /* A · B */
+#rail .rail__canvas[data-rows="3"] { height: 244px; }   /* A · B · a×b */
+
+#rail .rail__canvas:focus-visible {
+  outline: 2px solid var(--series-a);
+  outline-offset: 2px;
+}
+
+/* ── the readout under the strip ──────────────────────────────────────── */
+
+#rail .rail__readout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-2);
+  margin: 0;
+  min-height: 18px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+#rail .rail__k {
+  font-family: var(--font-ui);
+  color: var(--muted);
+}
+
+#rail .rail__w {
+  font-size: 12px;
+  color: var(--ink-2);
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#rail .rail__v {
+  font-size: 11px;
+  color: var(--ink);
+}
+
+/* a hair of separation between each row's word and the next pair */
+#rail .rail__v + .rail__w,
+#rail .rail__v + .rail__k { margin-inline-start: var(--sp-3); }
+
+#rail .empty { margin: var(--sp-5) auto; }
+
+@media (max-width: 1100px) {
+  #rail .rail__canvas { height: 96px; }
+  #rail .rail__canvas[data-rows="2"] { height: 156px; }
+  #rail .rail__canvas[data-rows="3"] { height: 216px; }
+}

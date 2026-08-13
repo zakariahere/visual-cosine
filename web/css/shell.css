@@ -1,0 +1,409 @@
+/* ── COSINE · shell ──────────────────────────────────────────────────────
+   The page frame and nothing inside it: masthead, the grid that places the
+   five mount points, the status telemetry line, the colophon, scrollbars,
+   focus relief, print and forced-colors fallbacks.
+
+   The subject is a space you can never see, so the frame stays quiet and
+   precise — hairline borders, a muted plane grid, generous gutters — and
+   leaves the rail as the one bold move. Module internals belong to their
+   own stylesheets; every selector here stops at the edge of a mount point.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Frame-local values. Namespaced --shell-* so they can never be mistaken for
+   a design token, and tokens.css stays untouched. */
+:root {
+  --shell-gutter: var(--sp-5);
+  --shell-masthead-h: 64px;
+  --shell-max: 2400px;
+  /* Aligns full-bleed bars (masthead, colophon) with the centred grid. */
+  --shell-inset: max(
+    var(--shell-gutter),
+    calc(50% - (var(--shell-max) / 2) + var(--shell-gutter))
+  );
+}
+
+/* ── the page plane ───────────────────────────────────────────────────── */
+
+html {
+  /* the gutter never appears and disappears under the sticky masthead */
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* A page-plane graticule used to live here. It was drawn in --grid, the same
+   token space.js uses for its XZ ground plane, so in the gutter around the
+   projection the page furniture read as an extension of the chart's own floor.
+   Decoration that impersonates data has to go — and the rail is meant to be
+   the only bold thing on this page. */
+
+/* Skip link: hidden until a keyboard reaches it, then a real, visible target. */
+.sr-only:focus {
+  position: fixed;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  z-index: 200;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4);
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--series-a);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+
+/* ── masthead ─────────────────────────────────────────────────────────── */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: var(--shell-masthead-h);
+  padding: var(--sp-3) var(--shell-inset);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.masthead__mark {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.masthead__mark > div { min-width: 0; }
+
+/* The wordmark. "cos θ" is the machine half of the thesis, so it is set in
+   the mono and framed like an instrument legend plate. */
+.masthead__glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  height: 40px;
+  padding-inline: var(--sp-3);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  user-select: none;
+}
+
+/* The human half: the product name in the serif, against the mono plate. */
+.masthead__title {
+  margin: 0;
+  font-family: var(--font-word);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.masthead__sub {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.masthead__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+/* ── status · telemetry ───────────────────────────────────────────────── */
+
+/* Fixed box, single line, lamp on the left: the message can change length
+   without moving one pixel of the layout beside it. */
+.masthead__status {
+  flex: 0 0 auto;
+  inline-size: min(46ch, 32vw);
+  min-inline-size: 0;
+  min-height: 18px;
+  margin: 0;
+  /* Mono, not the UI sans: every message the store emits is mostly figures —
+     "12 embedded in 41 ms", "58.4% of the variance in 384 dimensions". The
+     type rule says numbers wear the machine face, and here they dominate. */
+  font-family: var(--font-num);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  color: var(--muted);
+  /* block, not flex — an anonymous flex item can't take an ellipsis */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the lamp */
+.masthead__status::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--sp-2);
+  margin-bottom: 1px;
+  border-radius: 50%;
+  background: var(--axis);
+  transition: background var(--t-fast) var(--ease);
+}
+
+.masthead__status[data-state="ready"] { color: var(--ink-2); }
+.masthead__status[data-state="ready"]::before { background: var(--good); }
+
+.masthead__status[data-state="loading"] { color: var(--ink-2); }
+.masthead__status[data-state="loading"]::before {
+  background: var(--warn);
+  animation: shell-pulse 1.5s ease-in-out infinite;
+}
+
+.masthead__status[data-state="error"] { color: var(--crit); }
+.masthead__status[data-state="error"]::before { background: var(--crit); }
+
+@keyframes shell-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masthead__status[data-state="loading"]::before {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* ── the grid ─────────────────────────────────────────────────────────── */
+
+/* One column by default — input, hero, pair, rail, matrix, in reading order.
+   Areas are named at every breakpoint so placement is never implicit. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "panel"
+    "space"
+    "pair"
+    "rail"
+    "matrix";
+  gap: var(--shell-gutter);
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding: var(--shell-gutter);
+}
+
+/* Scroll the sticky masthead out of the way when a link targets a card. */
+.layout > * {
+  scroll-margin-top: calc(var(--shell-masthead-h) + var(--sp-4));
+}
+
+/* Without these a canvas inside a grid child refuses to get smaller. */
+.layout__panel,
+.layout__space,
+.layout__pair,
+.layout__rail,
+.layout__matrix {
+  min-width: 0;
+  min-height: 0;
+}
+
+.layout__panel  { grid-area: panel; }
+.layout__space  { grid-area: space; }
+.layout__pair   { grid-area: pair; }
+.layout__rail   { grid-area: rail; }
+.layout__matrix { grid-area: matrix; }
+
+/* The hero needs real height — a cramped point cloud is a useless one. */
+.layout__space { min-height: max(380px, 52vh); }
+
+/* ── two columns ──────────────────────────────────────────────────────── */
+
+@media (min-width: 1100px) {
+  .layout {
+    grid-template-columns: clamp(280px, 26vw, 340px) minmax(0, 1fr);
+    grid-template-areas:
+      "panel  space"
+      "pair   pair"
+      "rail   rail"
+      "matrix matrix";
+  }
+
+  .layout__space { min-height: max(440px, 60vh); }
+
+  /* The control and pair columns scroll inside themselves so a long stack of
+     controls can never stretch the hero row past the viewport. */
+  .layout__panel,
+  .layout__pair {
+    max-height: calc(100vh - var(--shell-masthead-h) - (var(--shell-gutter) * 2));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ── three columns · panel | space | pair, then rail, then matrix ─────── */
+
+@media (min-width: 1400px) {
+  .layout {
+    grid-template-columns:
+      clamp(280px, 22vw, 320px)
+      minmax(0, 1fr)
+      clamp(320px, 24vw, 360px);
+    grid-template-areas:
+      "panel  space  pair"
+      "rail   rail   rail"
+      "matrix matrix matrix";
+  }
+}
+
+/* ── card chrome ──────────────────────────────────────────────────────── */
+
+/* A containing block for anything a module pins to its own card, and a head
+   that never gets squeezed when the body runs tall. */
+.card { position: relative; }
+.card__head { flex: none; }
+
+/* Empty states are invitations — let them break on sense, not on width. */
+.layout .empty { text-wrap: balance; }
+
+/* ── colophon ─────────────────────────────────────────────────────────── */
+
+.colophon {
+  padding: var(--sp-5) var(--shell-inset) var(--sp-7);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.colophon p {
+  margin: 0;
+  max-width: 82ch;
+}
+
+.colophon .num {
+  font-size: 0.95em;
+  color: var(--ink-2);
+}
+
+/* ── scrollbars ───────────────────────────────────────────────────────── */
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--axis) transparent;
+}
+
+*::-webkit-scrollbar { width: 12px; height: 12px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-corner { background: transparent; }
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--axis);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+
+/* ── narrow · masthead stacks, gutters tighten ────────────────────────── */
+
+@media (max-width: 760px) {
+  :root { --shell-gutter: var(--sp-4); }
+
+  .masthead {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding-block: var(--sp-3);
+  }
+
+  .masthead__right {
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--sp-3);
+  }
+
+  .masthead__status {
+    flex: 1 1 auto;
+    inline-size: auto;
+  }
+
+  .colophon { padding-bottom: var(--sp-6); }
+}
+
+/* ── print ────────────────────────────────────────────────────────────── */
+
+@media print {
+  body::before { display: none; }
+
+  .masthead {
+    position: static;
+    border-bottom: 1px solid #999;
+  }
+  .masthead .seg { display: none; }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .layout > * {
+    max-height: none !important;
+    overflow: visible !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 12pt;
+    border-color: #999;
+    box-shadow: none;
+  }
+
+  .layout__space { min-height: 320px; }
+
+  .colophon { border-top-color: #999; }
+
+  #tooltip { display: none; }
+}
+
+/* ── forced colors ────────────────────────────────────────────────────── */
+
+@media (forced-colors: active) {
+  body::before { display: none; }
+
+  .masthead,
+  .colophon { border-color: CanvasText; }
+
+  .card { border: 1px solid CanvasText; }
+
+  .masthead__glyph { border-color: CanvasText; }
+
+  /* The lamp is decoration; the message beside it always carries the state. */
+  .masthead__status::before { background: CanvasText; }
+
+  .sr-only:focus { border-color: Highlight; }
+}

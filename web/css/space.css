@@ -1,0 +1,171 @@
+/* ── COSINE · space ──────────────────────────────────────────────────────
+   The hero card's internals only: the canvas stage, the ramp legend, the
+   honest caption, the interaction hints. The page frame belongs to shell.css.
+   ───────────────────────────────────────────────────────────────────────── */
+
+#space .space__body {
+  gap: var(--sp-3);
+}
+
+#space .space__reset {
+  align-self: center;
+}
+
+/* ── the stage ────────────────────────────────────────────────────────── */
+
+#space .space__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+/* The canvas is absolutely placed so it can never feed its own size back
+   into the flex box it is measuring. */
+#space .space__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-md);
+  cursor: grab;
+}
+
+#space .space__canvas[data-over="point"] { cursor: pointer; }
+#space .space__canvas[data-grabbing="true"] { cursor: grabbing; }
+
+#space .space__canvas:focus-visible {
+  outline: 2px solid var(--series-a);
+  outline-offset: -2px;
+  border-radius: var(--r-md);
+}
+
+/* ── empty / pending overlay ──────────────────────────────────────────── */
+
+#space .space__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding: var(--sp-4);
+}
+#space .space__overlay[hidden] { display: none; }
+
+#space .space__pending {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+/* ── similarity ramp legend ───────────────────────────────────────────── */
+
+#space .space__legend {
+  position: absolute;
+  left: var(--sp-3);
+  bottom: var(--sp-3);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 5px 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-1);
+  pointer-events: none;
+  max-width: calc(100% - var(--sp-5));
+  min-width: 0;
+}
+#space .space__legend[hidden] { display: none; }
+
+#space .space__legend-key {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+#space .space__legend-word {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+#space .space__legend .num {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+/* Built from the ramp tokens, so a theme flip repaints it for free. */
+#space .space__ramp {
+  display: block;
+  width: 84px;
+  height: 8px;
+  flex: none;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    90deg,
+    var(--seq-1) 0%,  var(--seq-2) 14%, var(--seq-3) 28%, var(--seq-4) 43%,
+    var(--seq-5) 57%, var(--seq-6) 72%, var(--seq-7) 86%, var(--seq-8) 100%
+  );
+}
+
+/* ── the honest caption ───────────────────────────────────────────────── */
+
+#space .space__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-5);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#space .space__caption {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  min-width: 0;
+}
+
+#space .space__cap-axes { color: var(--ink); }
+
+#space .space__cap-dash {
+  color: var(--axis);
+  margin: 0 6px;
+}
+
+#space .space__cap-fact { color: var(--ink-2); }
+
+#space .space__keys {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: right;
+  min-width: 0;
+}
+
+#space .space__keys kbd {
+  font-size: 10px;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+
+@media (max-width: 1100px) {
+  #space .space__stage { min-height: 300px; }
+  #space .space__foot { flex-direction: column; align-items: flex-start; }
+  #space .space__keys { text-align: left; }
+}

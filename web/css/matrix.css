@@ -1,0 +1,241 @@
+/* ── COSINE · matrix ─────────────────────────────────────────────────────
+   Internals of #matrix only: the control bar, the heatmap canvas, the
+   readout line, and the table view. The card frame, the grid slot and the
+   page chrome belong to shell.css — nothing here reaches outside #matrix.
+   ───────────────────────────────────────────────────────────────────────── */
+
+#matrix .mx {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* several of these are flex/table boxes, which out-specify [hidden] */
+#matrix [hidden] { display: none !important; }
+
+/* ── control bar ──────────────────────────────────────────────────────── */
+
+#matrix .mx__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#matrix .mx__domain {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#matrix .mx__legend {
+  width: 168px;
+  height: 30px;
+  flex: none;
+}
+
+#matrix .mx__toggle { margin-inline-start: auto; }
+
+/* ── the heatmap ──────────────────────────────────────────────────────── */
+
+#matrix .mx__plot {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+/* only when a very narrow card can't hold 10px cells */
+#matrix .mx__plot.is-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: var(--sp-1);
+}
+
+#matrix .mx__canvas {
+  width: var(--mx-w, 100%);
+  height: var(--mx-h, 260px);
+  cursor: crosshair;
+}
+
+/* ── readout ──────────────────────────────────────────────────────────── */
+
+#matrix .mx__readout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0;
+  min-height: 22px;
+  color: var(--ink-2);
+}
+
+#matrix .mx__readout .word { font-size: 15px; color: var(--ink); }
+#matrix .mx__x { color: var(--muted); }
+
+#matrix .mx__tag {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 1px 5px;
+}
+
+#matrix .mx__k {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-inline-start: var(--sp-2);
+}
+
+#matrix .mx__v { font-size: 12px; color: var(--ink); }
+
+#matrix .mx__hint { font-size: 12px; color: var(--muted); }
+
+/* ── empty state ──────────────────────────────────────────────────────── */
+
+#matrix .mx__empty {
+  display: flex;
+  flex: 1;
+  min-height: 140px;
+}
+
+/* ── table view · the relief ──────────────────────────────────────────── */
+
+#matrix .mx__table {
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+#matrix .mx-t {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+  font-family: var(--font-ui);
+}
+
+#matrix .mx-t__cap {
+  caption-side: top;
+  text-align: left;
+  padding: var(--sp-3) var(--sp-3) var(--sp-2);
+}
+
+#matrix .mx-t__capin {
+  display: block;
+  position: sticky;
+  left: 0;
+  max-width: 76ch;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+#matrix .mx-t th,
+#matrix .mx-t td {
+  border-bottom: 2px solid var(--surface);
+  border-right: 2px solid var(--surface);
+  white-space: nowrap;
+}
+
+#matrix .mx-t__h {
+  font-family: var(--font-word);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: left;
+  padding: 5px 8px;
+  background: var(--surface-2);
+}
+
+#matrix .mx-t__h--col {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+#matrix .mx-t__h--row {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: right;
+}
+
+#matrix .mx-t__corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--surface);
+  border-right: 2px solid var(--surface);
+}
+
+#matrix .mx-t td {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink);
+  text-align: right;
+  padding: 4px 7px;
+}
+
+#matrix .mx-t__cell { cursor: pointer; padding: 0; }
+#matrix .mx-t__cell:hover { box-shadow: inset 0 0 0 2px var(--ink-2); }
+
+/* The value is a real button so the keyboard can reach it; it fills the cell
+   so the hit target stays the whole cell, and inherits so the cell's tinted
+   background still reads through. */
+#matrix .mx-t__pick {
+  display: block;
+  inline-size: 100%;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 5px 8px;
+  text-align: right;
+  cursor: pointer;
+}
+#matrix .mx-t__pick:focus-visible { outline: 2px solid var(--series-a); outline-offset: -2px; }
+
+#matrix .mx-t__diag {
+  color: var(--muted);
+  background: transparent;
+}
+
+#matrix .mx-t .is-pair {
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-weight: 600;
+}
+
+/* role headers carry a letter as well as a hue — never colour alone */
+#matrix .mx-t .is-a { color: var(--ink); box-shadow: inset 0 -2px 0 var(--series-a); }
+#matrix .mx-t .is-b { color: var(--ink); box-shadow: inset 0 -2px 0 var(--series-b); }
+
+#matrix .mx-t__slot {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--bg);
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin-inline-start: 5px;
+  vertical-align: 1px;
+}
+
+#matrix .mx-t .is-a .mx-t__slot { background: var(--series-a); }
+#matrix .mx-t .is-b .mx-t__slot { background: var(--series-b); }

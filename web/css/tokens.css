@@ -1,0 +1,107 @@
+/* ── COSINE · design tokens ──────────────────────────────────────────────
+   Dark is the default. Light lives under :root[data-theme="light"].
+   Every colour here traces back to a validated palette:
+     categorical A/B/probe pass all-pairs CVD + normal-vision gates in BOTH
+     modes (blue / orange / aqua, first three slots). Light-mode aqua sits at
+     2.74:1 against the surface, so the relief rule applies — every coloured
+     mark in this app carries a visible text label.
+   Do not add tokens here. Component-local values belong in the module's own
+   stylesheet.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces & ink */
+  --bg:         #0d0d0d;   /* page plane */
+  --surface:    #1a1a19;   /* card / chart surface */
+  --surface-2:  #232321;   /* inset wells, inputs */
+  --ink:        #ffffff;
+  --ink-2:      #c3c2b7;
+  --muted:      #898781;   /* axis labels, hints */
+  --grid:       #2c2c2a;   /* hairline gridlines */
+  --axis:       #383835;   /* baselines, axis rules */
+  --border:     rgba(255, 255, 255, 0.10);
+
+  /* categorical — roles, never identity-by-hue */
+  --series-a:      #3987e5;   /* slot 1 · blue    */
+  --series-b:      #d95926;   /* slot 2 · orange  */
+  --series-probe:  #199e70;   /* slot 3 · aqua    */
+
+  /* diverging — cosine has a true zero, so the midpoint is neutral */
+  --div-pos: #3987e5;
+  --div-mid: #383835;
+  --div-neg: #e66767;
+
+  /* sequential — seq-1 recedes toward the surface, seq-8 is full magnitude */
+  --seq-1: #0d366b;
+  --seq-2: #104281;
+  --seq-3: #184f95;
+  --seq-4: #1c5cab;
+  --seq-5: #256abf;
+  --seq-6: #3987e5;
+  --seq-7: #86b6ef;
+  --seq-8: #cde2fb;
+
+  /* status — reserved, never a series colour */
+  --good: #0ca30c;
+  --warn: #fab219;
+  --crit: #d03b3b;
+
+  /* type — the thesis: words wear the serif, numbers wear the mono */
+  --font-word: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-num:  "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-ui:   "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* space */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* radii */
+  --r-sm: 4px; --r-md: 8px; --r-lg: 14px;
+
+  /* motion */
+  --t-fast: 120ms;
+  --t-med:  240ms;
+  --ease:   cubic-bezier(0.2, 0.6, 0.2, 1);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg:         #f9f9f7;
+  --surface:    #fcfcfb;
+  --surface-2:  #f2f1ec;
+  --ink:        #0b0b0b;
+  --ink-2:      #52514e;
+  --muted:      #898781;
+  --grid:       #e1e0d9;
+  --axis:       #c3c2b7;
+  --border:     rgba(11, 11, 11, 0.10);
+
+  --series-a:      #2a78d6;
+  --series-b:      #eb6834;
+  --series-probe:  #1baf7a;
+
+  --div-pos: #2a78d6;
+  --div-mid: #f0efec;
+  --div-neg: #e34948;
+
+  /* light mode: the ramp runs the other way — pale recedes into the paper */
+  --seq-1: #cde2fb;
+  --seq-2: #b7d3f6;
+  --seq-3: #9ec5f4;
+  --seq-4: #86b6ef;
+  --seq-5: #5598e7;
+  --seq-6: #2a78d6;
+  --seq-7: #1c5cab;
+  --seq-8: #104281;
+
+  --shadow-1: 0 1px 2px rgba(11, 11, 11, 0.06), 0 8px 24px rgba(11, 11, 11, 0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-med: 0ms; }
+}
